@@ -1,0 +1,55 @@
+# Maintainer: Angy <angy@example.com>
+pkgname=angy
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Lightweight cross-platform browser on Qt 6 / Qt WebEngine with real Chrome extensions"
+arch=('x86_64')
+url="https://github.com/emflekw/angy"
+license=('MIT')
+depends=(
+    'qt6-base'
+    'qt6-webengine'
+    'qt6-webchannel'
+    'qt6-positioning'
+)
+makedepends=('cmake' 'ninja')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$pkgname-$pkgver"
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+
+    install -Dm755 build/Angy "$pkgdir/usr/bin/angy"
+    install -Dm644 resources/angy.svg \
+        "$pkgdir/usr/share/icons/hicolor/scalable/apps/angy.svg"
+
+    install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/angy.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Angy
+GenericName=Web Browser
+GenericName[ru]=Веб-браузер
+Comment=Compact browser on Qt 6 / Qt WebEngine
+Comment[ru]=Компактный браузер на Qt 6 / Qt WebEngine
+Exec=/usr/bin/angy %U
+TryExec=/usr/bin/angy
+Icon=angy
+Terminal=false
+Categories=Network;WebBrowser;
+Keywords=browser;web;internet;
+Keywords[ru]=браузер;интернет;
+StartupNotify=true
+StartupWMClass=Angy
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
+EOF
+
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/angy/LICENSE"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/angy/README.md"
+}

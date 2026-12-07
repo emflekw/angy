@@ -1,125 +1,86 @@
 # Angy
 
-**Angy** — лёгкий кроссплатформенный веб-браузер на **C++17** и **Qt 6**
-(Widgets + WebEngineWidgets). Версия **1.0**.
+**English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [🤡 Рофлянский](README.rofl.md)
 
-Собственная безрамочная оболочка, вкладки в заголовке окна, умная адресная
-строка, закладки и история, менеджер загрузок, настоящие Chrome-расширения
-с их родными popup-окнами, встроенная блокировка рекламы на списках
-uBlock Origin/EasyList, темы оформления и немного смешнявок. Всё это — один
-небольшой бинарник без Electron и Node.js: интерфейс на Qt Widgets, движок —
-Qt WebEngine (Chromium).
+> Made for fun and vibe-coded with **DeepSeek V4.1 Flash**. Don't take it too seriously 🙂
 
-> **Сделано по приколу с DeepSeek V4.1 Flash.** Серьёзно: проект писался
-> как эксперимент «а получится ли собрать нормальный браузер с помощью ИИ»,
-> и, кажется, получилось.
+![vibe coded](https://img.shields.io/badge/vibe--coded-DeepSeek%20V4.1%20Flash-blueviolet)
 
-![Главное окно Angy](docs/screenshot.png)
+![License](https://img.shields.io/badge/license-MIT-green) ![Qt](https://img.shields.io/badge/Qt-6.7%2B-41CD52?logo=qt&logoColor=white) ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-blue)
 
-## Возможности
+**Angy** is a lightweight cross-platform web browser built with **C++17 and Qt 6** (Widgets + WebEngineWidgets). No Electron, no Node.js, no bundled 150 MB runtime: the interface is Qt Widgets and the engine is Qt WebEngine (Chromium). It has:
 
-- Вкладки с кнопкой «+», закрытием и перетаскиванием (`QTabBar` + `QStackedWidget`).
-- Безрамочное окно с собственной строкой заголовка: **вкладки вынесены в
-  заголовок**, рядом кнопка «+» и кнопки свернуть/развернуть/закрыть.
-  Навигация и slim-адресная строка занимают вторую строку высотой 32 px;
-  меню-гамбургер «☰», иконки 14 px. Заголовок можно перетаскивать, двойной
-  клик разворачивает окно, края и правый нижний угол служат для изменения
-  размера.
-- Открытие `target="_blank"` и JavaScript-попапов в новых вкладках через
-  переопределённый `QWebEngineView::createWindow()`.
-- Навигация: назад, вперёд, обновить/остановить, домой, прогресс загрузки.
-- Умная адресная строка: URL, `localhost`, IP, файловые пути и поиск
-  (DuckDuckGo, Google, Яндекс или Bing) в одном поле.
-- Встроенная блокировка рекламы и трекеров на списках **uBlock Origin,
-  EasyList и EasyPrivacy**: сетевые правила, исключения `@@`, опции
-  `domain`/`third-party`/типов ресурсов, косметическое скрытие элементов,
-  белый список сайтов, счётчик заблокированного и автообновление списков.
-- **Смешнявки** (вкладка в настройках): розовое «ня», режим «окно убегает от
-  курсора», «ня~» в строке состояния, тряска окна при ошибке загрузки и
-  розовая адресная строка. Всё это действует **только до перезапуска Angy**
-  и не сохраняется в настройках. В адресной строке можно ввести «ня».
-- Предустановка **uBlock Origin Lite** (официальная MV3-версия) при первом
-  запуске. Классический uBlock Origin (MV2) технически не загружается
-  Qt WebEngine, поэтому его правила встроены в Angy напрямую.
-- Диалог настроек: поисковик, домашняя страница, поведение при запуске,
-  папка загрузок, тема, Do Not Track, блокировка сторонних куки, очистка
-  кэша/куки/истории и расширения.
-- Восстановление открытых вкладок после перезапуска (по настройке) и
-  сохранение сессии в `session.json`.
-- **Настоящие Chrome-расширения (Manifest V3)** через нативный
-  `QWebEngineExtensionManager`. Для каждого загруженного расширения на панели
-  появляется кнопка с его собственной иконкой и названием из манифеста.
-  Клик открывает **настоящий popup расширения** (`actionPopupUrl()`,
-  `chrome-extension://<id>/popup.html`) в отдельном окне `Qt::Popup` с
-  `QWebEngineView` на том же `QWebEngineProfile`. Popup сам подстраивает
-  размер под HTML расширения и закрывается при клике вне окна. Ссылки и
-  шестерёнка внутри popup открывают `dashboard.html`/`options.html` в
-  полноценной вкладке через переопределённый `createWindow()`.
-  Интерфейс расширений не имитируется на виджетах Qt — он целиком
-  рендерится самим расширением.
-- Загрузка локальных расширений: распакованные папки из `./extensions`,
-  рядом с бинарником или в `~/.local/share/Angy/.../extensions`
-  подхватываются при старте через `loadExtension()`. Файлы `.crx`, `.xpi`
-  и `.zip` предварительно распаковываются во временную папку. Также
-  поддерживается установка с Chrome Web Store, из CRX/ZIP и папки,
-  включение/выключение и удаление. Состояние сохраняется в
-  `extensions.json`.
-- Постоянный профиль `Angy` (`QWebEngineProfile`) с дисковым кэшем и
-  постоянными куками: входы в аккаунты сохраняются между запусками.
-- Закладки и история посещений в JSON:
-  `QStandardPaths::AppDataLocation/{bookmarks,history,extensions}.json`.
-- Менеджер загрузок: выбор пути через `QFileDialog`, прогресс и отмена
-  (`QWebEngineDownloadRequest`). Скачанные `.crx` устанавливаются как
-  расширения, а не сохраняются в папку загрузок.
-- Открытие URL из командной строки: `./build/Angy https://example.com`.
-  Повторный запуск (в том числе из меню приложений) не создаёт второй
-  процесс с тем же профилем: URL открывается в уже работающем окне, а при
-  несовпадении версий Angy попросит закрыть старые окна и запустить его снова.
-- DevTools по `F12` в отдельном окне.
-- Тёмная, светлая или системная тема на QSS + `QPalette` (Fusion).
+* **a custom shell** — a frameless window with the tab strip inside the title bar, a slim address bar, a compact toolbar and a hamburger menu;
+* **real extensions** — Chrome/WebExtensions installed from the Chrome Web Store, a CRX, a ZIP or a folder, with their own native popup windows and their own toolbar buttons;
+* **built-in ad blocking** — network and cosmetic filtering on uBlock Origin, EasyList and EasyPrivacy rules, with a whitelist and a counter;
+* **a few jokes** — the «смешнявки» tab in the settings: a pink «ня», a window that runs away from the cursor, «ня~» in the status bar and window shake on a failed load. All of it lives only until the next restart and is never written to the settings.
 
-## Горячие клавиши
+![Screenshot](docs/screenshot.png)
 
-| Действие | Клавиши |
-|---|---|
-| Новая вкладка | `Ctrl+T` |
-| Закрыть вкладку | `Ctrl+W` |
-| Обновить / остановить | `Ctrl+R` |
-| Адресная строка | `Ctrl+L` |
-| Добавить закладку | `Ctrl+D` |
-| Настройки | `Ctrl+,` |
-| Расширения | `Ctrl+Shift+E` |
-| Установить расширение с сайта | `Ctrl+Shift+I` |
-| Назад / вперёд | `Alt+Left` / `Alt+Right` |
-| Домой | `Alt+Home` |
-| DevTools | `F12` |
-| Выход | `Ctrl+Q` |
+| Light theme | Dark theme |
+| --- | --- |
+| ![Light theme](docs/screenshot-light.png) | ![Dark theme](docs/screenshot-dark.png) |
 
-## Зависимости
+## Features
 
-Qt 6.7+ с модулями Core, Gui, Widgets, Network, WebEngineCore и
-WebEngineWidgets, OpenSSL 3+ (libcrypto), а также CMake 3.21+ и компилятор с
-поддержкой C++17. Рекомендуется Qt 6.10 или новее; на Windows проверенная
-сборка — Qt 6.7.3 MSVC 2019/2022 (в более новых онлайн-пакетах Qt для Windows
-модуль WebEngine не поставляется).
-Расширения доступны, если Qt WebEngine собран с `webengine_extensions`.
+* Tabs with a «+» button, per-tab close buttons and drag-and-drop reordering; the tab strip is the title bar.
+* Frameless window: drag it by the title bar, double-click to maximize, resize from the edges and the bottom-right corner.
+* `target="_blank"` and JavaScript popups open in new tabs through an overridden `QWebEngineView::createWindow()`.
+* Navigation: back, forward, reload/stop, home, load progress in the status bar.
+* Smart address bar: URLs, `localhost`, IP addresses, file paths and search (DuckDuckGo, Google, Yandex or Bing) in one field.
+* Bookmarks and history with menus, plus «Clear history» (Ctrl+Shift+Delete).
+* Download manager with progress and a «show in folder» action.
+* **Ad and tracker blocking** on uBlock Origin, EasyList and EasyPrivacy lists: network rules, `@@` exceptions, `domain`/`third-party`/resource-type options, cosmetic element hiding, a per-site whitelist, a blocked counter and list auto-update.
+* **Extensions**: install from the Chrome Web Store button, a link (Ctrl+Shift+I), a `.crx`, a `.zip` or an unpacked folder; enable, disable and remove them; open the extension's own options page. Each loaded extension gets a real toolbar button with its own icon and a popup rendered by `QWebEngineView` — not a drawn imitation.
+* Unpacked extensions in `./extensions` next to the binary (or in the data directory) are picked up automatically at startup.
+* Themes: dark, light or follow the system. The theme is applied to the whole shell.
+* «Смешнявки» (jokes): pink «ня», a window that runs away from the cursor, «ня~» in the status bar, window shake on a failed load, a pink address bar. They reset on restart and are not saved.
+* Single instance: launching Angy again forwards the URL to the running window instead of starting a second browser.
+* DevTools on F12.
+
+## Requirements
+
+* **Linux** with Qt 6.7 or newer: `qt6-base`, `qt6-webengine`, `qt6-webchannel`, `qt6-positioning`;
+* **Windows 10/11 x64** — the ready-made portable archive already contains Qt and the Visual C++ runtime;
+* for building: CMake 3.21+, a C++17 compiler (GCC, Clang or MSVC) and Qt with WebEngine.
+
+Extensions need the Qt WebEngine extension API, which appeared in **Qt 6.8**. On Qt 6.7 Angy builds without the extensions subsystem — everything else works.
 
 Arch Linux / CachyOS:
 
 ```bash
-sudo pacman -S --needed cmake qt6-base qt6-webengine
+sudo pacman -S --needed qt6-base qt6-webengine qt6-webchannel qt6-positioning \
+    cmake ninja gcc
 ```
 
 Debian / Ubuntu:
 
 ```bash
-sudo apt install build-essential cmake qt6-base-dev qt6-webengine-dev
+sudo apt install qt6-base-dev qt6-webengine-dev qt6-webchannel-dev \
+    qt6-positioning-dev cmake ninja-build g++ qml6-module-qtquick \
+    qml6-module-qtquick-controls qml6-module-qtquick-layouts qt6-declarative-dev
 ```
 
-Windows: установите Qt 6 (MSVC 2019/2022, модуль Qt WebEngine) и CMake,
-затем собирайте из «x64 Native Tools Command Prompt».
+Fedora:
 
-## Сборка и запуск
+```bash
+sudo dnf install qt6-qtbase-devel qt6-qtwebengine-devel qt6-qtwebchannel-devel \
+    qt6-qtpositioning-devel qt6-qtdeclarative-devel cmake ninja-build gcc-c++
+```
+
+## Installation
+
+```bash
+git clone https://github.com/emflekw/angy.git
+cd angy
+./install.sh
+```
+
+The script builds Angy, copies it to `~/.local/share/angy`, creates the
+`~/.local/bin/angy` command and adds an «Angy» entry to the application menu.
+Make sure `~/.local/bin` is in your `PATH`.
+
+Manual build:
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -127,103 +88,92 @@ cmake --build build -j$(nproc)
 ./build/Angy
 ```
 
-Windows (PowerShell):
+## Ready-made packages
 
-```powershell
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release -j $env:NUMBER_OF_PROCESSORS
-.\build\Release\Angy.exe
-```
+Prebuilt packages are available in [releases](https://github.com/emflekw/angy/releases):
 
-## Ярлык в меню приложений (KDE/GNOME)
+* `Angy-1.0.0-windows-x64.zip` — Windows 10/11 x64: unpack and run `Angy.exe`;
+* `angy-1.0.0-1-x86_64.pkg.tar.zst` — Arch Linux: `sudo pacman -U ./angy-1.0.0-1-x86_64.pkg.tar.zst`;
+* `angy_1.0.0_amd64.deb` — Debian/Ubuntu: `sudo apt install ./angy_1.0.0_amd64.deb`;
+* `angy-1.0.0-1.x86_64.rpm` — Fedora/openSUSE: `sudo dnf install ./angy-1.0.0-1.x86_64.rpm`;
+* `Angy-1.0.0.tar.gz` — portable source archive with `install.sh`.
 
-Иконка лежит в `resources/angy.svg`. Чтобы Angy появился в меню KDE,
-достаточно положить `.desktop`-файл в `~/.local/share/applications` и
-указать в `Exec` путь к собранному бинарнику (или симлинк на него):
+Checksums are in `SHA256SUMS`.
+
+The Windows build has no extensions: official Qt builds for Windows newer than
+6.7 do not ship Qt WebEngine, and Qt 6.7 has no extension manager API yet.
+
+## Usage
+
+Open «Angy» from the application menu or run:
 
 ```bash
-mkdir -p ~/.local/bin ~/.local/share/applications \
-         ~/.local/share/icons/hicolor/scalable/apps
-ln -sfn "$PWD/build/Angy" ~/.local/bin/angy
-install -m644 resources/angy.svg \
-        ~/.local/share/icons/hicolor/scalable/apps/angy.svg
-printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Angy' \
-  'GenericName=Web Browser' 'Exec='"$HOME"'/.local/bin/angy %U' \
-  'Icon=angy' 'Terminal=false' 'Categories=Network;WebBrowser;' \
-  'StartupNotify=true' 'StartupWMClass=Angy' \
-  > ~/.local/share/applications/angy.desktop
-update-desktop-database ~/.local/share/applications
-kbuildsycoca6 2>/dev/null || true
+angy
+angy https://example.com/
 ```
 
-## Структура
+### Keyboard shortcuts
 
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+T` | new tab |
+| `Ctrl+W` | close tab |
+| `Ctrl+R` | reload / stop |
+| `Ctrl+L` | focus the address bar |
+| `Ctrl+D` | add bookmark |
+| `Ctrl+,` | settings |
+| `Ctrl+Shift+E` | extensions |
+| `Ctrl+Shift+I` | install extension from a link |
+| `Ctrl+Shift+Delete` | clear history |
+| `F12` | developer tools |
+| `Alt+Left` / `Alt+Right` | back / forward |
+| `Alt+Home` | home page |
+| `Ctrl+Q` | quit |
+
+Type «ня» in the address bar for a surprise.
+
+### Extensions
+
+* install from the Chrome Web Store page: the «Install extension from this page» button appears in the toolbar;
+* install by link: `Ctrl+Shift+I`, paste the link to a `.crx` or the Web Store page;
+* install a local file or folder from the extensions window;
+* each extension gets its own button on the toolbar; clicking it opens the extension's real popup in a `QWebEngineView`;
+* unpacked extensions dropped into `./extensions` are loaded at startup.
+
+## How it works
+
+* **Shell** — `QMainWindow` without a system frame: the custom `TitleBar` hosts the `QTabBar` and the window buttons, the second row hosts navigation, the address bar, extension buttons and the hamburger menu. Moving and resizing use `startSystemMove()` / `startSystemResize()`, so it behaves correctly on Wayland.
+* **Engine** — a persistent `QWebEngineProfile("Angy")` with a disk HTTP cache and persistent cookies; every tab is a `QWebEngineView` inside a `QStackedWidget`. The profile lives in the standard Qt data directory, settings in `QSettings`.
+* **Extensions** — `QWebEngineExtensionManager` loads extensions, and a small compatibility layer registers the `chrome-extension://` scheme and patches extension service workers so options pages can finish initialising. Popups are real `QWebEngineView` windows bound to the extension URL.
+* **Ad blocking** — a `QWebEngineUrlRequestInterceptor` parses uBlock Origin/EasyList/EasyPrivacy syntax into rule sets with token indexing and applies network rules, plus a script injects cosmetic filters. Lists are downloaded and cached.
+* **Address bar** — input is classified (URL, `localhost`, IP, existing file path or search query) and turned into a `QUrl`.
+* **Смешнявки** — a `FunMode` singleton that keeps state only in memory and emits `changed`; the shell applies styles and timers from it. Nothing is written to `QSettings`.
+
+## Limitations
+
+* Extensions are unavailable in the Windows build (Qt 6.7 there); on Linux with Qt 6.8+ they work.
+* No sync, no accounts, no cloud: bookmarks, history, settings and the profile are local.
+* Angy is a shell around Chromium, not a new engine: page rendering, JavaScript and web standards are Qt WebEngine's.
+* The «смешнявки» are intentionally silly and reset on restart.
+
+## Tested on
+
+* Arch Linux / CachyOS, GNOME Wayland (Qt 6.10, extensions enabled);
+* Windows 10/11 x64 (Qt 6.7.3, no extensions) — the portable archive from the releases page.
+
+## Uninstallation
+
+```bash
+# from the repository folder — or, if it is gone:
+./uninstall.sh
+~/.local/share/angy/uninstall.sh
+
+# packages:
+sudo apt remove angy       # Debian / Ubuntu
+sudo dnf remove angy       # Fedora
+sudo pacman -R angy        # Arch Linux
 ```
-CMakeLists.txt
-src/
-  main.cpp              — точка входа, Fusion, начальная тема
-  MainWindow.h/.cpp     — вкладки, навигация, закладки/история, сессия, DevTools
-  TitleBar.h/.cpp       — строка заголовка с вкладками и кнопками окна
-  BrowserTab.h/.cpp     — обёртка QWebEngineView и createWindow()
-  DownloadManager.h/.cpp— перехват и прогресс загрузок
-  ExtensionsDialog.h/.cpp — установка, включение и удаление расширений
-  ExtensionInstaller.h/.cpp — загрузка CRX/ZIP и установка с Chrome Web Store
-  ExtensionUtils.h/.cpp — имя, иконка и страница настроек расширения
-  ExtensionCompat.h/.cpp — схема chrome-extension://, шимы service worker и страниц
-  Settings.h/.cpp       — настройки в QSettings
-  SettingsDialog.h/.cpp — вкладки настроек
-  Theme.h/.cpp          — тёмная/светлая палитра и QSS
-  AdBlocker.h/.cpp      — сетевой блокировщик на списках uBO/EasyList
-  ExtensionPopup.h/.cpp — настоящее popup расширения в QWebEngineView
-  FunMode.h/.cpp        — сеансовые «смешнявки»
-```
 
-## Блокировка рекламы
+## License
 
-Angy сохраняет собственный сетевой фильтр как страховку: списки
-скачиваются в `QStandardPaths::AppDataLocation/adblock/` и применяются к
-запросам. У него нет отдельной нарисованной панели в стиле uBlock Origin —
-интерфейсом блокировщика служит popup самого расширения (например,
-uBlock Origin Lite).
-
-Классический uBlock Origin использует Manifest V2, а Qt WebEngine
-загружает только Manifest V3. Поэтому Angy не может запустить сам MV2-
-пакет и предлагает официальный uBlock Origin Lite.
-
-## Совместимость расширений
-
-Qt WebEngine реализует лишь часть WebExtensions API. Чтобы страницы
-настроек расширений не оставались пустыми, Angy:
-
-- регистрирует схему `chrome-extension://` до создания `QApplication`;
-- оборачивает service worker расширения в `angy-sw.js` и подключает
-  `angy-sw-compat.js` (недостающие `chrome.permissions`, `commands`,
-  `action`, `scripting`, `storage.session`, события `tabs`,
-  `webNavigation`, `webRequest`, таймауты и callback-форма
-  `declarativeNetRequest`);
-- добавляет на страницы расширений `extension-page-compat.js`: рабочий
-  `chrome.i18n.getMessage()` с подстановкой плейсхолдеров и
-  `chrome.permissions`;
-- нормализует `sender.origin` сообщений, чтобы расширения принимали
-  сообщения от собственных страниц.
-
-Ограничения: правила `declarativeNetRequest` в Qt не применяются (Angy
-блокирует сам), а `chrome.i18n` внутри service worker может возвращать
-пустые строки. Расширения, которым нужен полный Chromium API, могут
-работать частично.
-
-## Приватность
-
-Angy не отправляет телеметрию и не имеет собственного сервера. Вся история,
-закладки, настройки, куки и сессия хранятся локально:
-
-- настройки — в `QSettings` (`~/.config/Angy/` на Linux);
-- профиль Chromium, кэш, куки и `session.json` — в
-  `QStandardPaths::AppDataLocation` (`~/.local/share/Angy/` на Linux).
-
-Единственные сетевые запросы, кроме самих сайтов, — загрузка списков
-блокировки рекламы и иконок расширений.
-
-## Лицензия
-
-MIT. См. [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).

@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Angy
+GenericName=Web Browser
+GenericName[ru]=Веб-браузер
+Comment=Compact browser on Qt 6 / Qt WebEngine
+Comment[ru]=Компактный браузер на Qt 6 / Qt WebEngine
+Exec=@BIN@ %U
+TryExec=@BIN@
+Icon=angy
+Terminal=false
+Categories=Network;WebBrowser;
+Keywords=browser;web;internet;
+Keywords[ru]=браузер;интернет;
+StartupNotify=true
+StartupWMClass=Angy
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
